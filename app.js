@@ -29,6 +29,7 @@ const pubs=[
 ];
 const $=s=>document.querySelector(s);let lang="en",filter="all",expanded=false;
 function updatePubs(){
+ if(!$("#search")||!$("#pub-list")) return;
  const term=$("#search").value.trim().toLowerCase();
  const matches=pubs.filter(p=>(filter==="all"||(filter==="health"?p[6]:filter===p[1]))&&p.join(" ").toLowerCase().includes(term)).sort((a,b)=>b[0]-a[0]);
  const visible=expanded||term?matches:matches.slice(0,7);
@@ -49,16 +50,24 @@ function updatePubs(){
  $("#more").textContent=expanded?(lang==="en"?"Show fewer publications":"Afficher moins de publications"):(lang==="en"?"Show all publications":"Voir toutes les publications");
 }
 function setLang(value){lang=value;document.documentElement.lang=lang;
+ try{localStorage.setItem("rahma-language",lang)}catch(e){}
  document.querySelectorAll("[data-en][data-fr]").forEach(el=>el.textContent=el.dataset[lang]);
  $("#en").setAttribute("aria-pressed",lang==="en");$("#fr").setAttribute("aria-pressed",lang==="fr");
- $("#search").placeholder=lang==="en"?"Search publications":"Rechercher une publication";
- $("#search").setAttribute("aria-label",$("#search").placeholder);
+ if($("#search")){$("#search").placeholder=lang==="en"?"Search publications":"Rechercher une publication";
+ $("#search").setAttribute("aria-label",$("#search").placeholder);}
  $("#menu").setAttribute("aria-label",lang==="en"?"Open navigation":"Ouvrir le menu");
- document.title=lang==="en"?"Rahma Boujelben Jarraya | Research & Teaching":"Rahma Boujelben Jarraya | Recherche et enseignement";updatePubs();
+ document.title="Rahma Boujelben Jarraya | "+document.body.dataset[lang==="en"?"titleEn":"titleFr"];updatePubs();
 }
 $("#en").addEventListener("click",()=>setLang("en"));$("#fr").addEventListener("click",()=>setLang("fr"));
 document.querySelectorAll(".filter").forEach(btn=>btn.addEventListener("click",()=>{filter=btn.dataset.filter;expanded=false;document.querySelectorAll(".filter").forEach(x=>{x.classList.toggle("active",x===btn);x.setAttribute("aria-pressed",x===btn)});updatePubs()}));
-$("#search").addEventListener("input",()=>updatePubs());$("#more").addEventListener("click",()=>{expanded=!expanded;updatePubs()});
+$("#search")?.addEventListener("input",()=>updatePubs());$("#more")?.addEventListener("click",()=>{expanded=!expanded;updatePubs()});
 $("#menu").addEventListener("click",()=>{const isOpen=$("#nav").classList.toggle("open");$("#menu").setAttribute("aria-expanded",isOpen)});
 document.querySelectorAll("nav a").forEach(a=>a.addEventListener("click",()=>{$("#nav").classList.remove("open");$("#menu").setAttribute("aria-expanded","false")}));
-setLang("en");
+let savedLang="en";try{savedLang=localStorage.getItem("rahma-language")==="fr"?"fr":"en"}catch(e){}
+setLang(savedLang);
+// Preserve links to sections of the former single-page version.
+if(document.body.dataset.page==="home"){
+ const legacy={research:"research.html",collaboration:"collaboration.html",publications:"publications.html",supervision:"supervision.html",career:"career.html",contact:"contact.html"};
+ const target=legacy[location.hash.slice(1)];
+ if(target)location.replace(target);
+}

@@ -43,7 +43,7 @@ function updatePubs(){
   const type=document.createElement("span");type.className="type";type.textContent=p[1]==="journal"?(lang==="en"?"Journal":"Revue"):(lang==="en"?"Conference":"Conférence");
   venue.append(ital,type);body.append(h,author,venue);item.append(body);$("#pub-list").append(item);
  });
- $("#pub-count").textContent=lang==="en"?`${matches.length} publication${matches.length===1?"":"s"} · CV bibliography`:`${matches.length} publication${matches.length===1?"":"s"} · Bibliographie du CV`;
+ $("#pub-count").textContent=lang==="en"?`${matches.length} publication${matches.length===1?"":"s"}`:`${matches.length} publication${matches.length===1?"":"s"}`;
  if(!matches.length){const p=document.createElement("p");p.textContent=lang==="en"?"No matching publications. Try another search.":"Aucune publication correspondante. Essayez un autre terme.";$("#pub-list").append(p)}
  $("#more").hidden=matches.length<=7||!!term;
  $("#more").textContent=expanded?(lang==="en"?"Show fewer publications":"Afficher moins de publications"):(lang==="en"?"Show all publications":"Voir toutes les publications");
